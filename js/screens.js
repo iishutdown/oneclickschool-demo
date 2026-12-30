@@ -5,10 +5,11 @@ import {
 import { classes, subjects, students, student, inClass, parents, childrenOf, teachers, subjectOf, nameKey, slots, lessons, lessonsOn, personas, busStops } from './data.js';
 import {
   state, preferences, me, learner, myAlerts, homeworkStatus, submissionOf, scoresOf, subjectAverage, overallAverage, progressOf, assessmentAverage,
-  recordsOf, absentToday, unseenAbsences, paymentOf, feeStatus, feesOf, feeTotals, myChats, unreadMessages, myMeetings, invited, myQuestions,
+  isMock, recordsOf, absentToday, unseenAbsences, paymentOf, feeStatus, feesOf, feeTotals, myChats, unreadMessages, myMeetings, invited, myQuestions,
 } from './store.js';
 import { busMap, nextRider, minutesLeft } from './bus.js';
 import { logoMark, wordmark } from './logo.js';
+import { mockHome, mockClasses, mockClass, mockParent, mockExtras, officeScreen } from './mock-screens.js';
 
 /** Things on screen that are not demo data. */
 export const ui = { day: null, month: null, sheet: null };
@@ -87,7 +88,8 @@ const signupScreen = () => authPage(t('signup_title'), h`<form data-form="signup
   ${button(t('signup_submit'), { submit: true, kind: 'light' })}
   </form>${demoNotice()}<p class="auth-switch">${t('signup_have_account')} <a href="#/login">${t('login_submit')}</a></p>`);
 const roleRows = (current) => list(roles.map((r) => h`<button type="button" class="row" data-act="role" data-arg="${r}" id="role-${r}" ${current === r && h`aria-current="true"`}><span class="lead">${avatar(personas[r], 44)}</span><span class="grow"><span class="row-title">${roleName(r)}</span><span class="row-sub">${name(personas[r])} · ${t(`role_${r}_line`)}</span></span>${current === r ? icon('check', { cls: 'tint' }) : icon('chevron_right', { size: 20, cls: 'chevron' })}</button>`));
-const profilesScreen = () => authPage(t('picker_title'), h`<p class="auth-lead">${t('picker_subtitle')}</p>${roleRows()}<p class="auth-note">${icon('info', { size: 20 })}<span>${t('profiles_hint')}</span></p>`);
+const layoutChoice = () => section(t('layout_title'), segmented('layout', [['current', t('layout_current')], ['mock', t('layout_mock')]], preferences.layout), { note: t('layout_hint') });
+const profilesScreen = () => authPage(t('picker_title'), h`<p class="auth-lead">${t('picker_subtitle')}</p>${roleRows()}<form data-live="preferences">${layoutChoice()}</form><p class="auth-note">${icon('info', { size: 20 })}<span>${t('profiles_hint')}</span></p>`);
 
 /* ---------- What happens on a day ---------- */
 const audienceClass = () => (is('parent', 'student') ? [student(learner()).classId] : is('teacher') ? classes : null);
@@ -151,6 +153,7 @@ const identity = () => {
 };
 const adminFigures = () => section(t('home_key_figures'), h`<div class="figures">${[[students.length, 'figure_students', '#/classes'], [teachers.length, 'figure_teachers', '#/messages/new'], [absentToday().length, 'figure_absent_today', '#/classes']].map(([n, k, link]) => h`<a class="figure" href="${link}"><b>${n}</b><span>${t(k)}</span></a>`)}</div>`);
 const homeScreen = () => {
+  if (isMock()) return mockHome();
   if (is('driver')) return driverScreen();
   return { home: true, title: t('nav_home'), body: h`${absenceAlerts()}${identity()}${childSwitcher()}${weekStrip()}${grid(tiles())}${is('admin') && adminFigures()}${latestNews()}${librarySoon()}` };
 };
@@ -194,6 +197,8 @@ const addRiderSheet = () => ({
   title: t('bus_add'),
   body: h`<p class="note top">${t('bus_add_hint')}</p>${list(Object.keys(busStops).filter((id) => !riderOrder().includes(id)).map((id) => row({ act: 'busNext', arg: id, lead: avatar(id, 40), title: name(id), sub: className(student(id).classId) })), t('bus_all_added'))}`,
 });
+const ridersSheet = () => ({ title: t('bus_riders'), body: list(riderOrder().map((id) => h`<div class="row"><span class="lead">${avatar(id, 40)}</span><span class="grow"><span class="row-title">${name(id)}</span>${riderState(id)}</span>${state.bus.queue.includes(id) && id !== nextRider() && button(t('bus_go_next'), { act: 'busNext', arg: id, kind: 'small' })}</div>`)) });
+const endEarlySheet = () => ({ title: t('end_early'), body: h`<p>${t('end_early_body')}</p>${button(t('bus_end'), { act: 'busEnd', kind: 'destructive' })}${button(t('cancel'), { act: 'closeSheet', kind: 'tinted' })}` });
 const transportScreen = () => {
   const mine = is('parent') ? childrenOf(me()).map((c) => c.id) : [];
   const { status: s } = state.bus;
@@ -477,6 +482,8 @@ const questionsScreen = (sub) => {
 
 /* ---------- Classes (teacher and admin) ---------- */
 const classesScreen = (classId, part, item) => {
+  if (isMock() && !classId) return mockClasses();
+  if (isMock() && classes.includes(classId) && !part) return mockClass(classId);
   if (!classId) {
     return { title: t('figure_classes'), back: 'home', body: list(classes.map((c) => row({ href: `#/classes/${c}`, lead: h`<span class="bubble">${icon('co_present', { filled: true })}</span>`, title: className(c), sub: h`${plural('student_count', inClass(c).length)}<br>${state.rollCalls[`${c}|${today()}`] ? status('good', t('home_attendance_done')) : status('wait', t('home_attendance_todo'))}` }))) };
   }
@@ -537,8 +544,8 @@ const parentsScreen = (id) => {
   return {
     title: name(id), back: 'parents',
     body: h`<div class="identity compact">${avatar(id, 72)}<p>${t('role_parent')}</p></div>
-    ${is('admin') ? button(t('send_message'), { act: 'chat', arg: `${id}|`, ic: 'chat' }) : childrenOf(id).map((c) => button(t('message_about', firstName(c.id)), { act: 'chat', arg: `${id}|${c.id}`, ic: 'chat', kind: 'tinted' }))}
-    ${childrenOf(id).map((c) => h`${section(name(c.id), list([row({ href: `#/pupils/${c.id}`, lead: avatar(c.id, 40), title: className(c.classId), sub: t('see_pupil') })]))}${is('admin') && feesFor(c.id, false)}`)}`,
+    ${is('admin') && isMock() ? mockParent(id) : is('admin') ? button(t('send_message'), { act: 'chat', arg: `${id}|`, ic: 'chat' }) : childrenOf(id).map((c) => button(t('message_about', firstName(c.id)), { act: 'chat', arg: `${id}|${c.id}`, ic: 'chat', kind: 'tinted' }))}
+    ${childrenOf(id).map((c) => h`${section(name(c.id), list([row({ href: `#/pupils/${c.id}`, lead: avatar(c.id, 40), title: className(c.classId), sub: t('see_pupil') })]))}${is('admin') && h`<div class="parent-fees">${feesFor(c.id, false)}</div>`}`)}`,
   };
 };
 
@@ -548,8 +555,10 @@ const profileScreen = () => ({
   body: h`<div class="identity compact">${avatar(me(), 84)}<h2>${name(me())}</h2><p>${roleName(state.role)} · ${t('demo_school')}</p></div>
   ${section(t('settings_change_role'), roleRows(state.role), { note: t('settings_change_role_desc') })}
   ${section(null, list([row({ href: '#/feedback', lead: icon('star', { filled: true, cls: 'tint' }), title: t('feedback_title'), sub: t('feedback_row') })]))}
+  ${isMock() && section(t('other_pages'), list(mockExtras().map((r) => row({ href: `#/${r}`, lead: icon(r === 'library' ? 'local_library' : ICONS[r]), title: t(r === 'messages' ? 'nav_messages' : r === 'library' ? 'library_title' : `tile_${r}`) }))))}
   <form data-live="preferences">${section(t('settings_language'), segmented('language', [['fr', t('language_french')], ['ar', t('language_arabic')]], isArabic() ? 'ar' : 'fr'))}
-  ${section(t('settings_theme'), segmented('theme', [['system', t('theme_system')], ['light', t('theme_light')], ['dark', t('theme_dark')]], preferences.theme))}</form>
+  ${section(t('settings_theme'), segmented('theme', [['system', t('theme_system')], ['light', t('theme_light')], ['dark', t('theme_dark')]], preferences.theme))}
+  ${layoutChoice()}</form>
   ${section(t('settings_demo'), list([row({ act: 'outage', arg: 'on', lead: icon('wifi_off'), title: t('settings_outage'), sub: t('settings_outage_desc') }), row({ act: 'sheet', arg: 'reset', lead: icon('restart_alt'), title: t('settings_reset'), sub: t('settings_reset_desc') }), row({ act: 'logout', arg: 'now', lead: icon('logout'), title: t('logout') })]), { note: t('web_about') })}`,
 });
 const resetSheet = () => ({ title: t('settings_reset'), body: h`<p>${t('settings_reset_desc')}</p>${button(t('settings_reset_confirm'), { act: 'reset', kind: 'destructive' })}${button(t('cancel'), { act: 'closeSheet', kind: 'tinted' })}` });
@@ -566,7 +575,7 @@ export const outageScreen = (title) => ({ title, back: 'home', body: empty('wifi
 /* ---------- Routes: [who may open it, screen] ---------- */
 const everyone = roles;
 export const routes = {
-  home: [everyone, homeScreen], alerts: [everyone, alertsScreen], profile: [everyone, profileScreen],
+  home: [everyone, homeScreen], office: [['parent', 'teacher'], () => officeScreen()], alerts: [everyone, alertsScreen], profile: [everyone, profileScreen],
   messages: [['parent', 'teacher', 'admin', 'driver'], messagesScreen], grades: [['parent', 'student'], gradesScreen], attendance: [['parent', 'student'], attendanceScreen],
   homework: [['parent', 'student', 'teacher'], (id) => (id ? homeworkDetail(id) : is('teacher') ? classesScreen() : homeworkList())],
   timetable: [['parent', 'student', 'teacher'], timetableScreen], calendar: [['parent', 'student', 'teacher', 'admin'], calendarScreen],
@@ -575,5 +584,5 @@ export const routes = {
   pupils: [['teacher', 'admin'], pupilScreen], parents: [['teacher', 'admin'], parentsScreen], library: [['parent', 'student'], libraryScreen],
 };
 export const publicRoutes = { login: loginScreen, signup: signupScreen, profiles: profilesScreen, feedback: feedbackScreen };
-export const sheets = { day: daySheet, lesson: lessonSheet, addRider: addRiderSheet, reset: resetSheet };
+export const sheets = { day: daySheet, lesson: lessonSheet, addRider: addRiderSheet, reset: resetSheet, riders: ridersSheet, endEarly: endEarlySheet };
 export { busHeadline, logoMark, wordmark };

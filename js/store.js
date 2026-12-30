@@ -16,7 +16,8 @@ export const reset = () => {
   save();
 };
 
-export const preferences = { language: null, theme: 'system', ...read(localStorage, 'ocs-preferences') };
+export const preferences = { language: null, theme: 'system', layout: 'current', ...read(localStorage, 'ocs-preferences') };
+export const isMock = () => preferences.layout === 'mock';
 export const savePreferences = () => write(localStorage, 'ocs-preferences', preferences);
 
 export const me = () => personas[state.role];
@@ -73,7 +74,7 @@ export const feeTotals = () => {
 export const myChats = () => state.chats.filter((c) => c.people.includes(me()))
   .map((chat) => { const list = state.messages.filter((m) => m.chatId === chat.id); return { chat, last: list.at(-1), unread: list.filter((m) => m.from !== me() && !m.read).length }; })
   .sort((a, b) => `${b.last?.day}${b.last?.time}`.localeCompare(`${a.last?.day}${a.last?.time}`));
-export const unreadMessages = () => myChats().reduce((n, c) => n + c.unread, 0);
+export const unreadMessages = (from) => myChats().filter(({ chat }) => !from || chat.people.includes(from)).reduce((n, c) => n + c.unread, 0);
 export const chatWith = (person, about) => {
   let chat = state.chats.find((c) => c.people.includes(me()) && c.people.includes(person) && (c.about ?? '') === (about ?? ''));
   if (!chat) { chat = { id: newId('c'), people: [me(), person], about: about || undefined }; state.chats.push(chat); }

@@ -1,9 +1,11 @@
 import { h, t, icon, today, clock, setLanguage, isArabic, avatar, addDays, say } from './lib.js';
 import { classes, inClass, student, childrenOf, personas } from './data.js';
 import {
-  state, save, reset, preferences, savePreferences, me, learner, newId, notify, notifyLearners, submissionOf, myAlerts, chatWith, invited, paymentOf,
+  state, save, reset, preferences, isMock, savePreferences, me, learner, newId, notify, notifyLearners, submissionOf, myAlerts, chatWith, invited, paymentOf,
 } from './store.js';
 import { startTrip, mark, goNext, endTrip, prepareTrip, tick, busPosition } from './bus.js';
+import { mockBar } from './mock-screens.js';
+import { mockIcon } from './mock-icons.js';
 import { ui, routes, publicRoutes, sheets, tabs, tiles, splash, outageScreen, busHeadline, logoMark, wordmark, roleName, name } from './screens.js';
 
 const app = document.getElementById('app');
@@ -33,15 +35,16 @@ const shell = (s, route) => {
   const action = s.action && (s.action.href
     ? h`<a class="round" href="${s.action.href}" aria-label="${s.action.label}" title="${s.action.label}">${icon(s.action.icon)}</a>`
     : h`<button type="button" class="round" id="toolbar-action" data-act="${s.action.act}" aria-label="${s.action.label}" title="${s.action.label}">${icon(s.action.icon)}</button>`);
+  const mock = isMock();
   return h`<a class="skip" href="#main" data-act="skip">${t('skip_link')}</a>
-  <aside class="sidebar"><a class="brand" href="#/home">${logoMark(40)}<span><b>One Click School</b><small>${t('demo_school')}</small></span></a>
+  ${!mock && h`<aside class="sidebar"><a class="brand" href="#/home">${logoMark(40)}<span><b>One Click School</b><small>${t('demo_school')}</small></span></a>
     <nav aria-label="${t('main_nav')}">${tabs().map((i) => link(i, 'side'))}<hr>${tiles().filter((i) => !tabs().some((x) => x.route === i.route)).map((i) => link(i, 'side'))}</nav>
-    <a class="side me" href="#/profile" ${route === 'profile' && h`aria-current="page"`}>${avatar(me(), 36)}<span><b>${name(me())}</b><small>${roleName(state.role)}</small></span></a></aside>
+    <a class="side me" href="#/profile" ${route === 'profile' && h`aria-current="page"`}>${avatar(me(), 36)}<span><b>${name(me())}</b><small>${roleName(state.role)}</small></span></a></aside>`}
   <div class="main"><header class="toolbar">${s.home
-    ? h`<a class="profile-button" href="#/profile" aria-label="${t('profile_title')}">${icon('person', { filled: true })}</a>${logoMark(30)}<span class="grow"></span>${schoolBadge()}`
+    ? h`<a class="profile-button" href="#/profile" aria-label="${t('profile_title')}">${mock ? mockIcon('profil', 44) : icon('person', { filled: true })}</a>${logoMark(30)}<span class="grow"></span>${schoolBadge()}`
     : h`${s.back && h`<a class="round" href="#/${s.back}" aria-label="${t('back')}">${icon('arrow_back')}</a>`}<span class="bar-title grow">${s.small ? h`<h1 tabindex="-1">${s.title}</h1><small>${s.subtitle}</small>` : h`<span aria-hidden="true">${s.title}</span>`}</span>${action}`}</header>
-    <main id="main" class="content ${s.wide ? 'wide' : ''} ${s.chat ? 'chat' : ''}">${!s.home && !s.small && h`<h1 class="large" dir="auto" tabindex="-1">${s.title}</h1>`}${s.body}</main>${s.footer}
-    <nav class="tabbar" aria-label="${t('main_nav')}">${tabs().map((i) => link(i, 'tab'))}</nav></div>`;
+    <main id="main" class="content ${s.bleed ? 'bleed' : ''} ${s.wide ? 'wide' : ''} ${s.chat ? 'chat' : ''}">${!s.home && !s.small && h`<h1 class="large" dir="auto" tabindex="-1">${s.title}</h1>`}${s.body}</main>${s.footer}
+    ${mock ? mockBar(route) : h`<nav class="tabbar" aria-label="${t('main_nav')}">${tabs().map((i) => link(i, 'tab'))}</nav>`}</div>`;
 };
 
 function render() {
@@ -57,6 +60,7 @@ function render() {
   document.documentElement.lang = isArabic() ? 'ar' : 'fr';
   document.documentElement.dir = isArabic() ? 'rtl' : 'ltr';
   document.title = t('page_title');
+  document.body.dataset.layout = isMock() ? 'mock' : 'current';
   document.body.classList.toggle('is-auth', Boolean(s.auth) && !opening);
   app.innerHTML = (opening ? splash() : s.auth ? authShell(s) : !state.role ? plainShell(s) : shell(s, path[0])).html;
   current = { path: path.join('/'), live: s.live && !outage };
@@ -147,7 +151,14 @@ const actions = {
   busStart: () => { startTrip(); render(); },
   busMark: (status) => { mark(status); render(); },
   busNext: (id) => { goNext(id); closeSheet(); render(); },
-  busEnd: () => { endTrip(); toast(t('al_bus_arrived'), 'parent', 'transport'); render(); },
+  togglePanel: () => { ui.hidePanel = !ui.hidePanel; render(); },
+  tripButton: () => {
+    const { status } = state.bus;
+    ui.hidePanel = false;
+    if (status === 'idle' || status === 'done') { if (status === 'done') prepareTrip(); actions.busStart(); } else if (status === 'atSchool') actions.busEnd(); else openSheet('endEarly');
+  },
+  showFees: () => app.querySelector('.parent-fees')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }),
+  busEnd: () => { closeSheet(); endTrip(); toast(t('al_bus_arrived'), 'parent', 'transport'); render(); },
   busPrepare: () => { prepareTrip(); render(); },
   outage: (value) => { outage = value === 'on'; if (outage) go('home'); else render(); },
   reset: () => { reset(); closeSheet(); ui.day = null; ui.month = null; toast(t('settings_reset_done')); go('home'); },
@@ -275,7 +286,7 @@ const forms = {
   },
   feedback: (d, _, submitter) => {
     if (!d.rating) return { rating: t('feedback_rating_error') };
-    const text = [`${t('feedback_message')} : ${d.rating}/5`, cut(d.like) && `${t('feedback_like')} : ${cut(d.like)}`, cut(d.improve) && `${t('feedback_improve')} : ${cut(d.improve)}`].filter(Boolean).join('\n');
+    const text = [`${t('feedback_message')} : ${d.rating}/5`, `${t('layout_title')} : ${t(isMock() ? 'layout_mock' : 'layout_current')}`, cut(d.like) && `${t('feedback_like')} : ${cut(d.like)}`, cut(d.improve) && `${t('feedback_improve')} : ${cut(d.improve)}`].filter(Boolean).join('\n');
     if (submitter?.value === 'copy') navigator.clipboard.writeText(text).then(() => toast(t('done_copy')), () => toast(t('copy_failed')));
     else window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
   },
@@ -309,6 +320,9 @@ function applyPreferences(focus) {
   render();
   if (focus) app.querySelector(focus)?.focus({ preventScroll: true });
 }
+// A link ending in ?ui=maquette opens the demo in the second layout.
+const asked = new URLSearchParams(location.search).get('ui');
+if (asked) preferences.layout = asked === 'maquette' ? 'mock' : 'current';
 addEventListener('hashchange', () => { closeSheet(); render(); });
 setInterval(() => {
   if (opening) return;
