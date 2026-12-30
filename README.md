@@ -6,9 +6,9 @@ L’école, les personnes, les paiements, le plan et le trajet du bus sont ficti
 
 ## À essayer en 5 minutes
 
-1. **Voir la démo**, puis **Enseignant** > Classes > 3e année collège > Présences. Marquez Yasmine absente et enregistrez.
+1. **Voir la démo sans compte**, puis **Enseignant** > Classes > 3e année collège > Présence. Marquez Yasmine absente et enregistrez.
 2. Touchez **Voir côté Parent** : l’alerte est là. Confirmez avec **J’ai vu**.
-3. Comme **Parent**, ouvrez Transport et simulez le trajet du bus. Puis Frais > Adam et simulez le paiement.
+3. Comme **Parent**, ouvrez Transport et simulez un trajet du bus. Puis Frais > Adam et simulez le paiement.
 4. Comme **Administration**, ouvrez Frais : le paiement d’Adam apparaît.
 5. Comme **Chauffeur**, démarrez le trajet, faites monter les élèves et terminez à l’école.
 6. Dans **Profil et réglages**, passez en arabe, essayez le thème sombre, puis donnez votre avis.

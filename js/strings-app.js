@@ -1,8 +1,8 @@
-// Generated from the Android app string files. Each entry is [French, Arabic].
+// Generated from the Android app string files (version 2.0.0). Each entry is [French, Arabic].
 export const appStrings = {
  "app_name": [
-  "Oneclickschool",
-  "Oneclickschool"
+  "One Click School",
+  "One Click School"
  ],
  "language_french": [
   "Français",
@@ -97,7 +97,7 @@ export const appStrings = {
   "متابعة الطفلين"
  ],
  "role_student_desc": [
-  "Voir ses devoirs et ses notes",
+  "Voir ses cours, exercices et notes",
   "الاطلاع على الواجبات والنقط"
  ],
  "role_teacher_desc": [
@@ -113,15 +113,15 @@ export const appStrings = {
   "الرئيسية"
  ],
  "nav_homework": [
-  "Devoirs",
+  "Exercices",
   "الواجبات"
  ],
  "nav_grades": [
-  "Notes",
-  "النقط"
+  "Évolution",
+  "التطور"
  ],
  "nav_attendance": [
-  "Présences",
+  "Présence",
   "الحضور"
  ],
  "nav_messages": [
@@ -229,7 +229,7 @@ export const appStrings = {
   "إدخال النقط"
  ],
  "home_create_homework": [
-  "Donner un devoir",
+  "Donner un exercice",
   "إضافة واجب"
  ],
  "home_my_classes": [
@@ -341,15 +341,15 @@ export const appStrings = {
   "منتهية"
  ],
  "homework_empty_title": [
-  "Aucun devoir",
+  "Aucun exercice",
   "لا توجد واجبات"
  ],
  "homework_empty_learner": [
-  "Les devoirs donnés par les enseignants apparaîtront ici.",
+  "Les exercices donnés par les enseignants apparaîtront ici.",
   "ستظهر هنا الواجبات التي يضيفها الأساتذة."
  ],
  "homework_empty_teacher": [
-  "Donnez un premier devoir à une de vos classes.",
+  "Donnez un premier exercice à une de vos classes.",
   "أضيفوا أول واجب لأحد أقسامكم."
  ],
  "homework_nothing_to_do": [
@@ -357,11 +357,11 @@ export const appStrings = {
   "تم تسليم كل الواجبات."
  ],
  "homework_detail": [
-  "Devoir",
+  "Exercice",
   "الواجب"
  ],
  "homework_missing_title": [
-  "Devoir introuvable",
+  "Exercice introuvable",
   "الواجب غير موجود"
  ],
  "homework_missing_body": [
@@ -401,7 +401,7 @@ export const appStrings = {
   "سيرى ولي الأمر والأستاذ الحالة الجديدة. لا يتم إرسال أي ملف."
  ],
  "homework_create": [
-  "Donner un devoir",
+  "Donner un exercice",
   "إضافة واجب"
  ],
  "homework_field_title": [
@@ -413,7 +413,7 @@ export const appStrings = {
   "مثال: التمارين من 1 إلى 5"
  ],
  "homework_field_title_error": [
-  "Écrivez un titre pour donner ce devoir.",
+  "Écrivez un titre pour donner cet exercice.",
   "اكتبوا عنوانًا لإضافة هذا الواجب."
  ],
  "homework_field_instructions": [
@@ -421,7 +421,7 @@ export const appStrings = {
   "التعليمات (اختياري)"
  ],
  "homework_confirm": [
-  "Donner le devoir",
+  "Donner l’exercice",
   "إضافة الواجب"
  ],
  "homework_submissions": [
@@ -481,7 +481,7 @@ export const appStrings = {
   "واجبات هذه الحصة"
  ],
  "timetable_no_homework": [
-  "Aucun devoir à rendre pour ce cours.",
+  "Aucun exercice à rendre pour ce cours.",
   "لا توجد واجبات لهذه الحصة."
  ],
  "close": [
@@ -669,16 +669,16 @@ export const appStrings = {
   "المحادثات"
  ],
  "messages_new": [
-  "Écrire à un enseignant",
-  "مراسلة أستاذ"
+  "Écrire à l’école",
+  "مراسلة المدرسة"
  ],
  "messages_empty": [
   "Aucune conversation pour le moment.",
   "لا توجد محادثات حاليًا."
  ],
  "messages_all_contacted": [
-  "Vous avez déjà une conversation avec chaque enseignant.",
-  "لديكم محادثة مع كل الأساتذة."
+  "Vous avez déjà une conversation avec chaque personne.",
+  "لديكم محادثة مع الجميع."
  ],
  "messages_first": [
   "Écrivez le premier message.",

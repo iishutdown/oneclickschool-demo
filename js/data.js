@@ -121,7 +121,7 @@ export function seed() {
 
   const saturday = addDays(now, ((6 - weekday(now) + 7) % 7) || 7);
   const meetings = [
-    { id: 'mt1', title: key('demo_news_meeting_title'), date: saturday, time: '09:00', room: key('room_hall'), by: 'admin', audience: 'all', replies: {}, others: 11 },
+    { id: 'mt1', title: key('meeting_parents'), date: saturday, time: '09:00', room: key('room_hall'), by: 'admin', audience: 'all', replies: {}, others: 11 },
     { id: 'mt2', title: key('meeting_council'), date: nextSchoolDay(addDays(now, 6)), time: '17:00', room: key('room_staff'), by: 'admin', audience: 'teachers', replies: { teacher_french: 'yes', teacher_arabic: 'yes' }, others: 0 },
   ];
 
@@ -143,7 +143,7 @@ export function seed() {
   const alerts = [
     alert('a1', 'parent_samira', 'fee', { student: 'adam' }, 'fees', 0),
     alert('a2', 'parent_samira', 'grade', { student: 'yasmine', subject: 'maths' }, 'grades/maths', 1, true),
-    alert('a3', 'parent_samira', 'meeting', { title: key('demo_news_meeting_title') }, 'meetings', 1, true),
+    alert('a3', 'parent_samira', 'meeting', { title: key('meeting_parents') }, 'meetings', 1, true),
     alert('a4', 'yasmine', 'homework', { subject: 'maths', title: key('demo_hw_maths3_title') }, 'homework/hw_maths3', 0),
     alert('a5', 'yasmine', 'grade', { student: 'yasmine', subject: 'maths' }, 'grades/maths', 1, true),
     alert('a6', 'teacher_maths', 'question', { student: 'yasmine' }, 'questions', 1),
