@@ -489,9 +489,9 @@ const classesScreen = (classId, part, item) => {
   }
   if (!classes.includes(classId)) return missing();
   const back = `classes/${classId}`;
+  if (part === 'pupils') return { title: t('figure_students'), back, body: list(inClass(classId).map((s) => row({ href: `#/pupils/${s.id}`, lead: avatar(s.id, 40), title: name(s.id), sub: is('admin') && name(s.parentId) }))) };
   if (is('admin')) {
     if (part === 'attendance') return adminAttendance(classId);
-    if (part === 'pupils') return { title: t('figure_students'), back, body: list(inClass(classId).map((s) => row({ href: `#/pupils/${s.id}`, lead: avatar(s.id, 40), title: name(s.id), sub: name(s.parentId) }))) };
     return { title: className(classId), back: 'classes', body: h`<p class="lead-line">${plural('student_count', inClass(classId).length)}</p>${grid([['attendance', 'nav_attendance'], ['pupils', 'figure_students']].map(([r, k]) => ({ route: `${back}/${r}`, icon: ICONS[r], label: t(k) })))}${section(t('timetable_today'), list(lessonsOn(today(), (l) => l.classId === classId).map((l) => row({ lead: h`<span class="times" dir="ltr">${l.start}<small>${l.end}</small></span>`, title: subjectName(l.subjectId), sub: `${name(l.teacherId)} · ${t(l.room)}` })), t('timetable_none')))}` };
   }
   if (part === 'attendance') return rollCall(classId);

@@ -69,8 +69,8 @@ export const mockClasses = () => ({
 export const mockClass = (c) => ({
   title: t(`demo_class_${c}`), back: 'classes',
   body: h`<div class="mock-id red">${mockIcon('classe', 96)}</div>${page(is('admin')
-    ? [center({ ...presence(`classes/${c}/attendance`), dot: false }), center({ icon: 'eleve', label: t('role_student'), route: `classes/${c}/pupils` })]
-    : [tile({ ...presence(`classes/${c}/attendance`), dot: false }), tile({ ...exercice(`classes/${c}/homework`), dot: false }), tile({ icon: 'question', label: t('m_question'), route: `classes/${c}/questions`, dot: myQuestions(c).some((q) => !q.answer) }), tile({ ...evolution(`classes/${c}/grades`), dot: false })])}
+    ? [center({ ...presence(`classes/${c}/attendance`), dot: false }), center({ icon: 'eleve', label: t('figure_students'), route: `classes/${c}/pupils` })]
+    : [tile({ ...presence(`classes/${c}/attendance`), dot: false }), tile({ ...exercice(`classes/${c}/homework`), dot: false }), tile({ icon: 'question', label: t('m_question'), route: `classes/${c}/questions`, dot: myQuestions(c).some((q) => !q.answer) }), tile({ ...evolution(`classes/${c}/grades`), dot: false }), center({ icon: 'eleve', label: t('figure_students'), route: `classes/${c}/pupils` })])}
     <p class="note center">${t('m_pupils_line', inClass(c).length)}</p>`,
 });
 /** Shown to the office above the parent's fees. */
